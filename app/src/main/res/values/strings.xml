@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Prismal Launcher</string>
+    <string name="app_description">PrismalAGSL liquid glass renderer for XOS Launcher (LSPosed modern API).</string>
+</resources>
