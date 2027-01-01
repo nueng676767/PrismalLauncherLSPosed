@@ -1,0 +1,2 @@
+-keep class com.nueng.prismallauncher.** { *; }
+-keep class io.github.libxposed.api.** { *; }

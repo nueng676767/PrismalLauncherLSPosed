@@ -1,0 +1,50 @@
+name: Build Prismal Launcher LSPosed
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+
+      - name: Verify source structure
+        run: python3 tools/verify_project.py
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verify modern LSPosed metadata in APK
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$APK" | grep -q 'META-INF/xposed/java_init.list'
+          unzip -p "$APK" META-INF/xposed/java_init.list | grep -q 'com.nueng.prismallauncher.LauncherHook'
+          unzip -p "$APK" META-INF/xposed/scope.list | grep -q 'com.transsion.XOSLauncher'
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrismalLauncher-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
